@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if editar else 'Crear' }} Puesto{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">{{ 'Editar' if editar else 'Nuevo' }} Puesto</h1>
+    <p class="text-muted">{{ 'Modifica los datos del puesto' if editar else 'Completa la información del nuevo puesto' }}</p>
+</div>
+
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-group">
+                <label for="nombre">Nombre del Puesto</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" 
+                       value="{{ puesto.nombre if editar else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="ubicacion">Ubicación</label>
+                <input type="text" id="ubicacion" name="ubicacion" class="form-control" 
+                       value="{{ puesto.ubicacion if editar else '' }}" 
+                       placeholder="Ej: Avenida Principal #123">
+            </div>
+
+            {% if editar %}
+            <div class="form-group">
+                <div class="form-check">
+                    <input type="checkbox" id="activo" name="activo" {% if puesto.activo %}checked{% endif %}>
+                    <label for="activo">Puesto activo</label>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-10 mt-20">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    {{ 'Guardar Cambios' if editar else 'Crear Puesto' }}
+                </button>
+                <a href="{{ url_for('admin_puestos') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

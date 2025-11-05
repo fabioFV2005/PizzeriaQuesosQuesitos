@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Vendedor{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">Panel de Vendedor - {{ session.nombre_puesto }}</h1>
+    <p class="text-muted">Resumen del día {{ fecha.strftime('%d/%m/%Y') }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Productos Asignados</div>
+            <div class="stat-value">{{ asignaciones|length }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Total Vendido</div>
+            <div class="stat-value">{{ resumen.total_vendido or 0 }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Ingresos del Día</div>
+            <div class="stat-value">{{ resumen.ingresos_totales|currency }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Registros Completados</div>
+            <div class="stat-value">{{ resumen.productos_registrados or 0 }} / {{ asignaciones|length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-list"></i>
+            Productos Asignados para Hoy
+        </h2>
+        <a href="{{ url_for('vendedor_ventas') }}" class="btn btn-primary">
+            <i class="fas fa-cash-register"></i>
+            Registrar Ventas
+        </a>
+    </div>
+    <div class="card-body">
+        {% if asignaciones %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Cantidad Asignada</th>
+                        <th>Vendido</th>
+                        <th>Sobrante</th>
+                        <th>Precio Unit.</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asig in asignaciones %}
+                    <tr>
+                        <td><strong>{{ asig.producto }}</strong></td>
+                        <td>
+                            <span class="badge badge-info">{{ asig.categoria or 'Sin categoría' }}</span>
+                        </td>
+                        <td>{{ asig.cantidad_asignada }}</td>
+                        <td>{{ asig.cantidad_vendida }}</td>
+                        <td>{{ asig.cantidad_sobrante }}</td>
+                        <td>{{ asig.precio|currency }}</td>
+                        <td><strong>{{ (asig.cantidad_vendida * asig.precio)|currency }}</strong></td>
+                        <td>
+                            {% if asig.cantidad_vendida > 0 %}
+                            <span class="badge badge-success">
+                                <i class="fas fa-check"></i>
+                                Registrado
+                            </span>
+                            {% else %}
+                            <span class="badge badge-warning">
+                                <i class="fas fa-clock"></i>
+                                Pendiente
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>No hay asignaciones para hoy</h3>
+            <p>Aún no se han asignado productos para tu puesto en esta fecha</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

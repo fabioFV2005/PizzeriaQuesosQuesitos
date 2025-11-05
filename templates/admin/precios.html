@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Precios{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">Gestión de Precios por Puesto</h1>
+    <p class="text-muted">Define precios específicos para cada producto en cada puesto</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if puestos and productos %}
+        <form method="POST" action="{{ url_for('admin_precios_guardar') }}">
+            <!-- Vista Desktop (tabla) -->
+            <div class="table-container hide-mobile">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 200px;">Producto</th>
+                            {% for puesto in puestos %}
+                            <th style="min-width: 150px;">{{ puesto.nombre }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set current_category = '' %}
+                        {% for producto in productos %}
+                            {% if producto.categoria_nombre != current_category %}
+                                {% set current_category = producto.categoria_nombre %}
+                                <tr style="background: var(--bg-tertiary);">
+                                    <td colspan="{{ puestos|length + 1 }}">
+                                        <strong style="color: var(--accent-primary);">
+                                            <i class="fas fa-tag"></i>
+                                            {{ current_category or 'Sin categoría' }}
+                                        </strong>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-10">
+                                        {% if producto.imagen %}
+                                        <img src="{{ url_for('static', filename='imgs/productos/' + producto.imagen) }}" 
+                                             alt="{{ producto.nombre }}" 
+                                             style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;">
+                                        {% endif %}
+                                        <span>{{ producto.nombre }}</span>
+                                    </div>
+                                </td>
+                                {% for puesto in puestos %}
+                                <td>
+                                    <div class="input-group">
+                                        <span style="color: var(--accent-primary); margin-right: 4px;">Bs.</span>
+                                        <input type="number" 
+                                               name="precio_{{ producto.id }}_{{ puesto.id }}" 
+                                               class="form-control" 
+                                               value="{{ precios.get(producto.id|string + '_' + puesto.id|string, 0) }}"
+                                               step="0.01" 
+                                               min="0"
+                                               style="max-width: 120px;">
+                                    </div>
+                                </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Vista Mobile (cards apiladas) -->
+            <div class="mobile-only" style="display: none;">
+                {% set current_category = '' %}
+                {% for producto in productos %}
+                    {% if producto.categoria_nombre != current_category %}
+                        {% set current_category = producto.categoria_nombre %}
+                        <div style="background: var(--bg-primary); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
+                            <strong style="color: var(--accent-primary); font-size: 14px;">
+                                <i class="fas fa-tag"></i>
+                                {{ current_category or 'Sin categoría' }}
+                            </strong>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="producto-card-mobile">
+                        <div class="producto-header">
+                            {% if producto.imagen %}
+                            <img src="{{ url_for('static', filename='imgs/productos/' + producto.imagen) }}" 
+                                 alt="{{ producto.nombre }}" 
+                                 class="producto-img">
+                            {% else %}
+                            <div style="width: 50px; height: 50px; background: var(--bg-primary); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-pizza-slice" style="color: var(--accent-primary);"></i>
+                            </div>
+                            {% endif %}
+                            <span class="producto-nombre">{{ producto.nombre }}</span>
+                        </div>
+                        
+                        {% for puesto in puestos %}
+                        <div class="puesto-row">
+                            <span class="puesto-label">
+                                <i class="fas fa-store"></i>
+                                {{ puesto.nombre }}
+                            </span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="color: var(--accent-primary); font-weight: 600;">Bs.</span>
+                                <input type="number" 
+                                       name="precio_{{ producto.id }}_{{ puesto.id }}" 
+                                       class="form-control puesto-input" 
+                                       value="{{ precios.get(producto.id|string + '_' + puesto.id|string, 0) }}"
+                                       step="0.01" 
+                                       min="0"
+                                       placeholder="0.00">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-20">
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-save"></i>
+                    Guardar Todos los Precios
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Configuración incompleta</h3>
+            <p>Necesitas crear al menos un puesto y un producto antes de configurar precios</p>
+            <div class="d-flex gap-10 justify-content-center">
+                <a href="{{ url_for('admin_puestos') }}" class="btn btn-primary">
+                    <i class="fas fa-store"></i>
+                    Gestionar Puestos
+                </a>
+                <a href="{{ url_for('admin_productos') }}" class="btn btn-primary">
+                    <i class="fas fa-pizza-slice"></i>
+                    Gestionar Productos
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Administrador{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">Dashboard Administrativo</h1>
+    <p class="text-muted">Resumen de ventas del día {{ fecha.strftime('%d/%m/%Y') }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-store"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Puestos Activos Hoy</div>
+            <div class="stat-value">{{ resumen_hoy.puestos_activos or 0 }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-pizza-slice"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Unidades Vendidas</div>
+            <div class="stat-value">{{ resumen_hoy.total_vendido or 0 }}</div>
+            <div class="stat-change">
+                Sobras: {{ resumen_hoy.total_sobras or 0 }}
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Ingresos Hoy</div>
+            <div class="stat-value">{{ resumen_hoy.ingresos_totales|currency }}</div>
+            {% if resumen_ayer and resumen_ayer.ingresos_ayer %}
+            {% set diferencia = ((resumen_hoy.ingresos_totales or 0) - resumen_ayer.ingresos_ayer) / resumen_ayer.ingresos_ayer * 100 %}
+            <div class="stat-change {% if diferencia > 0 %}up{% else %}down{% endif %}">
+                <i class="fas fa-{% if diferencia > 0 %}arrow-up{% else %}arrow-down{% endif %}"></i>
+                {{ diferencia|abs|round(1) }}% vs ayer
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Ingresos del Mes</div>
+            <div class="stat-value">{{ resumen_mes.ingresos_totales|currency }}</div>
+            <div class="stat-change">
+                {{ resumen_mes.dias_operados or 0 }} días operados
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ventas por Puesto Hoy -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Ventas por Puesto Hoy
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if ventas_por_puesto %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Productos</th>
+                        <th>Vendido</th>
+                        <th>Sobras</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_por_puesto %}
+                    <tr>
+                        <td><strong>{{ venta.puesto }}</strong></td>
+                        <td>{{ venta.productos_diferentes }}</td>
+                        <td><span class="badge badge-success">{{ venta.total_vendido }}</span></td>
+                        <td><span class="badge badge-warning">{{ venta.total_sobrante }}</span></td>
+                        <td><strong>{{ venta.ingresos_totales|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay ventas registradas</h3>
+            <p>Aún no se han registrado ventas para el día de hoy</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Rentabilidad por Puesto (Últimos 7 días) -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-trophy"></i>
+            Rentabilidad por Puesto (Últimos 7 días)
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if rentabilidad_puestos %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Días Activos</th>
+                        <th>Total Vendido</th>
+                        <th>Ingresos Totales</th>
+                        <th>Promedio Diario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for puesto in rentabilidad_puestos %}
+                    <tr>
+                        <td><strong>{{ puesto.nombre }}</strong></td>
+                        <td>{{ puesto.dias_activos }}</td>
+                        <td>{{ puesto.total_vendido }}</td>
+                        <td><strong>{{ puesto.ingresos|currency }}</strong></td>
+                        <td>{{ puesto.promedio_diario|currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-chart-pie"></i>
+            <h3>No hay datos suficientes</h3>
+            <p>Se necesitan ventas de al menos un día</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Top Productos y Productos con Más Sobras -->
+<div class="dashboard-two-cols">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-fire"></i>
+                Top 10 Productos del Día
+            </h2>
+        </div>
+        <div class="card-body">
+            {% if top_productos %}
+            <!-- Desktop Table -->
+            <div class="table-container desktop-only">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Vendido</th>
+                            <th>Sobras</th>
+                            <th>Eficiencia</th>
+                            <th>Ingresos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in top_productos %}
+                        <tr>
+                            <td>
+                                <strong>{{ prod.nombre }}</strong>
+                                <br><span class="badge badge-info">{{ prod.categoria or 'Sin categoría' }}</span>
+                            </td>
+                            <td><span class="badge badge-success">{{ prod.total_vendido }}</span></td>
+                            <td><span class="badge badge-warning">{{ prod.total_sobras or 0 }}</span></td>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: {{ prod.eficiencia or 0 }}%;"></div>
+                                </div>
+                                <small>{{ prod.eficiencia or 0 }}%</small>
+                            </td>
+                            <td><strong>{{ prod.ingresos|currency }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Cards -->
+            <div class="mobile-only">
+                {% for prod in top_productos %}
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <i class="fas fa-pizza-slice"></i>
+                        <strong>{{ prod.nombre }}</strong>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-row">
+                            <span class="mobile-label">Categoría:</span>
+                            <span class="badge badge-info">{{ prod.categoria or 'Sin categoría' }}</span>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Vendido:</span>
+                            <span class="mobile-value badge badge-success">{{ prod.total_vendido }}</span>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Sobras:</span>
+                            <span class="mobile-value badge badge-warning">{{ prod.total_sobras or 0 }}</span>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Eficiencia:</span>
+                            <span class="mobile-value">{{ prod.eficiencia or 0 }}%</span>
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{ prod.eficiencia or 0 }}%;"></div>
+                            </div>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Ingresos:</span>
+                            <span class="mobile-value" style="color: var(--accent-primary); font-weight: 700;">{{ prod.ingresos|currency }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-pizza-slice"></i>
+                <h3>No hay productos vendidos</h3>
+                <p>Aún no se han registrado ventas de productos</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Productos con Más Sobras Hoy
+            </h2>
+        </div>
+        <div class="card-body">
+            {% if productos_sobras %}
+            <!-- Desktop Table -->
+            <div class="table-container desktop-only">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Sobras</th>
+                            <th>Vendido</th>
+                            <th>Valor Perdido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in productos_sobras %}
+                        <tr>
+                            <td><strong>{{ prod.nombre }}</strong></td>
+                            <td><span class="badge badge-danger">{{ prod.total_sobras }}</span></td>
+                            <td>{{ prod.total_vendido }}</td>
+                            <td class="text-danger"><strong>{{ prod.valor_perdido|currency }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Cards -->
+            <div class="mobile-only">
+                {% for prod in productos_sobras %}
+                <div class="mobile-card">
+                    <div class="mobile-card-header">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>{{ prod.nombre }}</strong>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-row">
+                            <span class="mobile-label">Sobras:</span>
+                            <span class="mobile-value badge badge-danger">{{ prod.total_sobras }}</span>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Vendido:</span>
+                            <span class="mobile-value badge badge-success">{{ prod.total_vendido }}</span>
+                        </div>
+                        <div class="mobile-row">
+                            <span class="mobile-label">Valor Perdido:</span>
+                            <span class="mobile-value text-danger" style="font-weight: 700;">{{ prod.valor_perdido|currency }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>Sin sobras registradas</h3>
+                <p>No hay productos con sobras el día de hoy</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Tendencia Semanal -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-calendar-week"></i>
+            Tendencia de Ventas (Últimos 7 días)
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if ventas_semana %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Unidades Vendidas</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_semana %}
+                    <tr>
+                        <td>{{ venta.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td><span class="badge badge-success">{{ venta.unidades }}</span></td>
+                        <td><strong>{{ venta.ingresos|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-chart-bar"></i>
+            <h3>No hay datos históricos</h3>
+            <p>Aún no hay suficientes datos para mostrar la tendencia</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

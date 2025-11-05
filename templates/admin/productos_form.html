@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if editar else 'Crear' }} Producto{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">{{ 'Editar' if editar else 'Nuevo' }} Producto</h1>
+    <p class="text-muted">{{ 'Modifica los datos del producto' if editar else 'Completa la información del nuevo producto' }}</p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="nombre">Nombre del Producto</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" 
+                       value="{{ producto.nombre if editar else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="categoria_id">Categoría</label>
+                <select id="categoria_id" name="categoria_id" class="form-control" required>
+                    <option value="">Selecciona una categoría</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat.id }}" {% if editar and producto.categoria_id == cat.id %}selected{% endif %}>
+                        {{ cat.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" class="form-control" rows="4">{{ producto.descripcion if editar else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="imagen">Imagen del Producto</label>
+                {% if editar and producto.imagen %}
+                <div style="margin-bottom: 12px;">
+                    <img src="{{ url_for('static', filename='imgs/productos/' + producto.imagen) }}" 
+                         alt="{{ producto.nombre }}" 
+                         style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px;">
+                </div>
+                <p class="text-muted" style="font-size: 13px; margin-bottom: 8px;">
+                    <i class="fas fa-info-circle"></i>
+                    Selecciona una nueva imagen solo si deseas cambiar la actual
+                </p>
+                {% endif %}
+                <input type="file" id="imagen" name="imagen" class="form-control" accept="image/*" {% if not editar %}required{% endif %}>
+                <small class="text-muted">Formatos permitidos: PNG, JPG, JPEG, GIF, WEBP (máx. 16MB)</small>
+            </div>
+
+            {% if editar %}
+            <div class="form-group">
+                <div class="form-check">
+                    <input type="checkbox" id="activo" name="activo" {% if producto.activo %}checked{% endif %}>
+                    <label for="activo">Producto activo</label>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-10 mt-20">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    {{ 'Guardar Cambios' if editar else 'Crear Producto' }}
+                </button>
+                <a href="{{ url_for('admin_productos') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

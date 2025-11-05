@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Control de Ventas{% endblock %} - Don Oscar Pizzería</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.user_id %}
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <img src="{{ url_for('static', filename='imgs/logo.png') }}" alt="Don Oscar" class="logo">
+                <span class="brand-name">Don Oscar Pizzería</span>
+            </div>
+            
+                <button id="mobileMenuToggle" class="mobile-toggle" aria-label="Abrir menú" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div id="navbarMenu" class="navbar-menu" role="navigation" aria-label="Menú principal">
+                {% if session.rol == 'admin' %}
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('admin_productos') }}" class="nav-link {% if 'productos' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-pizza-slice"></i>
+                    <span>Productos</span>
+                </a>
+                <a href="{{ url_for('admin_puestos') }}" class="nav-link {% if 'puestos' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-store"></i>
+                    <span>Puestos</span>
+                </a>
+                <a href="{{ url_for('admin_precios') }}" class="nav-link {% if 'precios' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-tags"></i>
+                    <span>Precios</span>
+                </a>
+                <a href="{{ url_for('admin_asignaciones') }}" class="nav-link {% if 'asignaciones' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-boxes"></i>
+                    <span>Asignaciones</span>
+                </a>
+                <a href="{{ url_for('admin_reportes') }}" class="nav-link {% if 'reportes' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reportes</span>
+                </a>
+                <a href="{{ url_for('admin_usuarios') }}" class="nav-link {% if 'usuarios' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    <span>Usuarios</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="{{ url_for('vendedor_ventas') }}" class="nav-link {% if 'ventas' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-cash-register"></i>
+                    <span>Registrar Ventas</span>
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="navbar-user">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-details">
+                        <span class="user-name">{{ session.nombre_completo }}</span>
+                        <span class="user-role">{{ 'Administrador' if session.rol == 'admin' else session.nombre_puesto }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout" title="Cerrar Sesión">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                            <button class="alert-close" onclick="this.parentElement.remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if session.user_id %}
+    <footer class="footer">
+        <p>&copy; 2025 Don Oscar Pizzería - Sistema de Control de Ventas</p>
+    </footer>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Reporte Diario{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h1 class="page-title">Reporte Diario de Ventas</h1>
+            <p class="text-muted">Detalle completo del día {{ fecha.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <form method="GET" style="display: flex; gap: 10px; align-items: center;">
+            <input type="date" name="fecha" value="{{ fecha }}" class="form-control" style="max-width: 200px;">
+            <button type="submit" class="btn btn-secondary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-store"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Puestos Activos</div>
+            <div class="stat-value">{{ resumen.puestos_activos or 0 }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-pizza-slice"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Total Vendido</div>
+            <div class="stat-value">{{ resumen.total_vendido or 0 }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-box"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Total Sobrante</div>
+            <div class="stat-value">{{ resumen.total_sobrante or 0 }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Ingresos Totales</div>
+            <div class="stat-value">{{ resumen.ingresos_totales|currency }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-pie"></i>
+            Ventas por Puesto
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if ventas_por_puesto %}
+        <!-- Desktop Table -->
+        <div class="table-container desktop-only">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Productos Diferentes</th>
+                        <th>Total Vendido</th>
+                        <th>Total Sobrante</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas_por_puesto %}
+                    <tr>
+                        <td><strong>{{ venta.puesto }}</strong></td>
+                        <td>{{ venta.productos_diferentes }}</td>
+                        <td>{{ venta.total_vendido }}</td>
+                        <td>{{ venta.total_sobrante }}</td>
+                        <td><strong>{{ venta.ingresos_totales|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Mobile Cards -->
+        <div class="mobile-only">
+            {% for venta in ventas_por_puesto %}
+            <div class="mobile-card">
+                <div class="mobile-card-header">
+                    <i class="fas fa-store"></i>
+                    <strong>{{ venta.puesto }}</strong>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-row">
+                        <span class="mobile-label">Productos:</span>
+                        <span class="mobile-value">{{ venta.productos_diferentes }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Vendido:</span>
+                        <span class="mobile-value badge badge-success">{{ venta.total_vendido }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Sobrante:</span>
+                        <span class="mobile-value badge badge-warning">{{ venta.total_sobrante }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Ingresos:</span>
+                        <span class="mobile-value" style="color: var(--accent-primary); font-weight: 700;">{{ venta.ingresos_totales|currency }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay ventas registradas</h3>
+            <p>No se registraron ventas para esta fecha</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-fire"></i>
+            Top Productos
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if top_productos %}
+        <!-- Desktop Table -->
+        <div class="table-container desktop-only">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Posición</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Total Vendido</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prod in top_productos %}
+                    <tr>
+                        <td>
+                            <span class="badge {% if loop.index == 1 %}badge-warning{% elif loop.index == 2 %}badge-info{% elif loop.index == 3 %}badge-success{% else %}badge-secondary{% endif %}">
+                                #{{ loop.index }}
+                            </span>
+                        </td>
+                        <td><strong>{{ prod.nombre }}</strong></td>
+                        <td><span class="badge badge-info">{{ prod.categoria or 'General' }}</span></td>
+                        <td>{{ prod.total_vendido }}</td>
+                        <td><strong>{{ prod.ingresos|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Mobile Cards -->
+        <div class="mobile-only">
+            {% for prod in top_productos %}
+            <div class="mobile-card">
+                <div class="mobile-card-header">
+                    <span class="badge {% if loop.index == 1 %}badge-warning{% elif loop.index == 2 %}badge-info{% elif loop.index == 3 %}badge-success{% else %}badge-secondary{% endif %}" style="font-size: 16px;">
+                        #{{ loop.index }}
+                    </span>
+                    <strong>{{ prod.nombre }}</strong>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-row">
+                        <span class="mobile-label">Categoría:</span>
+                        <span class="badge badge-info">{{ prod.categoria or 'General' }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Vendido:</span>
+                        <span class="mobile-value badge badge-success">{{ prod.total_vendido }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Ingresos:</span>
+                        <span class="mobile-value" style="color: var(--accent-primary); font-weight: 700;">{{ prod.ingresos|currency }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-pizza-slice"></i>
+            <h3>No hay productos vendidos</h3>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-list"></i>
+            Detalle de Ventas
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if detalle_ventas %}
+        <!-- Desktop Table -->
+        <div class="table-container desktop-only">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Vendido</th>
+                        <th>Sobrante</th>
+                        <th>Precio Unit.</th>
+                        <th>Total</th>
+                        <th>Vendedor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detalle in detalle_ventas %}
+                    <tr>
+                        <td>{{ detalle.puesto }}</td>
+                        <td><strong>{{ detalle.producto }}</strong></td>
+                        <td><span class="badge badge-info">{{ detalle.categoria or 'General' }}</span></td>
+                        <td>{{ detalle.cantidad_vendida }}</td>
+                        <td>{{ detalle.cantidad_sobrante }}</td>
+                        <td>{{ detalle.precio_unitario|currency }}</td>
+                        <td><strong>{{ detalle.total|currency }}</strong></td>
+                        <td>{{ detalle.vendedor or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Mobile Cards -->
+        <div class="mobile-only">
+            {% for detalle in detalle_ventas %}
+            <div class="mobile-card">
+                <div class="mobile-card-header">
+                    <i class="fas fa-receipt"></i>
+                    <div style="flex: 1;">
+                        <strong>{{ detalle.producto }}</strong>
+                        <div style="font-size: 12px; color: var(--text-secondary); font-weight: normal; margin-top: 2px;">
+                            {{ detalle.puesto }}
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-row">
+                        <span class="mobile-label">Categoría:</span>
+                        <span class="badge badge-info">{{ detalle.categoria or 'General' }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Vendido:</span>
+                        <span class="mobile-value badge badge-success">{{ detalle.cantidad_vendida }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Sobrante:</span>
+                        <span class="mobile-value badge badge-warning">{{ detalle.cantidad_sobrante }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Precio Unit.:</span>
+                        <span class="mobile-value">{{ detalle.precio_unitario|currency }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Total:</span>
+                        <span class="mobile-value" style="color: var(--accent-primary); font-weight: 700; font-size: 16px;">{{ detalle.total|currency }}</span>
+                    </div>
+                    <div class="mobile-row">
+                        <span class="mobile-label">Vendedor:</span>
+                        <span class="mobile-value">{{ detalle.vendedor or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No hay detalles de ventas</h3>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

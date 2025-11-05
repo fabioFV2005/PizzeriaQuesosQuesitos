@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Puestos{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h1 class="page-title">Gestión de Puestos</h1>
+            <p class="text-muted">Administra los puntos de venta de la pizzería</p>
+        </div>
+        <a href="{{ url_for('admin_puestos_crear') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i>
+            Nuevo Puesto
+        </a>
+    </div>
+</div>
+
+{% if puestos %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Ubicación</th>
+                        <th>Vendedores</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for puesto in puestos %}
+                    <tr>
+                        <td><strong>{{ puesto.nombre }}</strong></td>
+                        <td>{{ puesto.ubicacion or '-' }}</td>
+                        <td>
+                            <span class="badge badge-info">
+                                <i class="fas fa-users"></i>
+                                {{ puesto.num_vendedores }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if puesto.activo %}
+                            <span class="badge badge-success">
+                                <i class="fas fa-check"></i>
+                                Activo
+                            </span>
+                            {% else %}
+                            <span class="badge badge-danger">
+                                <i class="fas fa-times"></i>
+                                Inactivo
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ url_for('admin_puestos_editar', id=puesto.id) }}" class="btn btn-secondary btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state">
+            <i class="fas fa-store"></i>
+            <h3>No hay puestos registrados</h3>
+            <p>Comienza agregando tu primer puesto de venta</p>
+            <a href="{{ url_for('admin_puestos_crear') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Crear Primer Puesto
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

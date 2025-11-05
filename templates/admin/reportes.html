@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <h1 class="page-title">Reportes y Análisis</h1>
+    <p class="text-muted">Consulta informes detallados sobre las ventas</p>
+</div>
+
+<div class="stats-grid">
+    <a href="{{ url_for('admin_reportes_diario') }}" class="stat-card" style="text-decoration: none; cursor: pointer;">
+        <div class="stat-icon primary">
+            <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Reporte Diario</div>
+            <p style="font-size: 14px; color: var(--text-secondary); margin: 8px 0 0 0;">
+                Ventas detalladas por día
+            </p>
+        </div>
+    </a>
+
+    <a href="{{ url_for('admin_reportes_periodo') }}" class="stat-card" style="text-decoration: none; cursor: pointer;">
+        <div class="stat-icon success">
+            <i class="fas fa-calendar-week"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-label">Reporte por Período</div>
+            <p style="font-size: 14px; color: var(--text-secondary); margin: 8px 0 0 0;">
+                Análisis de rangos de fechas
+            </p>
+        </div>
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-chart-bar"></i>
+            Accesos Rápidos
+        </h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; gap: 16px;">
+            <a href="{{ url_for('admin_reportes_diario') }}" class="btn btn-secondary btn-lg" style="justify-content: flex-start;">
+                <i class="fas fa-file-alt"></i>
+                Ver Reporte del Día de Hoy
+            </a>
+            <a href="{{ url_for('admin_reportes_periodo') }}" class="btn btn-secondary btn-lg" style="justify-content: flex-start;">
+                <i class="fas fa-calendar-week"></i>
+                Ver Reporte de los Últimos 7 Días
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

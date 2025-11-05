@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Ventas{% endblock %}
+
+{% block content %}
+<div class="page-header mb-20">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h1 class="page-title">Registro de Ventas - {{ session.nombre_puesto }}</h1>
+            <p class="text-muted">Fecha: {{ fecha.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <form method="GET" style="display: flex; gap: 10px; align-items: center;">
+            <input type="date" name="fecha" value="{{ fecha }}" class="form-control" style="max-width: 200px;">
+            <button type="submit" class="btn btn-secondary">
+                <i class="fas fa-search"></i>
+                Buscar
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-20" style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));">
+    <div class="card-body" style="color: white;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 style="margin: 0; font-size: 18px;">Resumen del Día</h3>
+            </div>
+            <div style="display: flex; gap: 40px;">
+                <div>
+                    <div style="font-size: 13px; opacity: 0.9;">Total Vendido</div>
+                    <div style="font-size: 28px; font-weight: 700;" id="totalVendido">0</div>
+                </div>
+                <div>
+                    <div style="font-size: 13px; opacity: 0.9;">Ingresos Totales</div>
+                    <div style="font-size: 28px; font-weight: 700;" id="ingresosTotal">Bs. 0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if asignaciones %}
+<div class="card">
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+            {% for asig in asignaciones %}
+            <div class="venta-card" data-producto-id="{{ asig.producto_id }}">
+                <div class="venta-card-header">
+                    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                        {% if asig.imagen %}
+                        <img src="{{ url_for('static', filename='imgs/productos/' + asig.imagen) }}" 
+                             alt="{{ asig.producto }}"
+                             style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                        <div style="width: 50px; height: 50px; background: var(--bg-primary); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-pizza-slice" style="color: var(--accent-primary); font-size: 20px;"></i>
+                        </div>
+                        {% endif %}
+                        <div style="flex: 1;">
+                            <h3 style="margin: 0 0 4px 0;">{{ asig.producto }}</h3>
+                            <span class="badge badge-info">{{ asig.categoria or 'General' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="venta-card-body">
+                    <div class="venta-info">
+                        <div class="venta-info-item">
+                            <span class="label">Asignado:</span>
+                            <span class="value">{{ asig.cantidad_asignada }}</span>
+                        </div>
+                        <div class="venta-info-item">
+                            <span class="label">Precio:</span>
+                            <span class="value">{{ asig.precio|currency }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="venta_{{ asig.producto_id }}">Cantidad Vendida</label>
+                        <input type="number" 
+                               id="venta_{{ asig.producto_id }}" 
+                               class="form-control" 
+                               value="{{ asig.cantidad_vendida }}"
+                               min="0" 
+                               max="{{ asig.cantidad_asignada }}"
+                               data-asignado="{{ asig.cantidad_asignada }}"
+                               data-precio="{{ asig.precio }}">
+                    </div>
+
+                    <div class="venta-result">
+                        <div>
+                            <span class="label">Sobrante:</span>
+                            <span class="value sobrante" id="sobrante_{{ asig.producto_id }}">{{ asig.cantidad_sobrante }}</span>
+                        </div>
+                        <div>
+                            <span class="label">Total:</span>
+                            <span class="value total" id="total_{{ asig.producto_id }}">{{ (asig.cantidad_vendida * asig.precio)|currency }}</span>
+                        </div>
+                    </div>
+
+                    <button type="button" 
+                            class="btn btn-primary btn-block btn-guardar-venta"
+                            data-producto-id="{{ asig.producto_id }}"
+                            data-fecha="{{ fecha }}">
+                        <i class="fas fa-save"></i>
+                        Guardar Venta
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>No hay asignaciones para esta fecha</h3>
+            <p>No se han asignado productos para tu puesto en la fecha seleccionada</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.venta-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid var(--bg-tertiary);
+    transition: all 0.3s ease;
+}
+
+.venta-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px var(--shadow-lg);
+}
+
+.venta-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--bg-tertiary);
+}
+
+.venta-card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.venta-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.venta-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.venta-info-item {
+    background: var(--bg-primary);
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.venta-info-item .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.venta-info-item .value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+
+.venta-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-primary);
+    border-radius: 8px;
+}
+
+.venta-result > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.venta-result .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.venta-result .value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.venta-result .value.sobrante {
+    color: var(--warning);
+}
+
+.venta-result .value.total {
+    color: var(--success);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputsVenta = document.querySelectorAll('input[id^="venta_"]');
+    
+    // Calcular totales iniciales
+    calcularTotalesGenerales();
+    
+    // Actualizar cálculos en tiempo real
+    inputsVenta.forEach(input => {
+        input.addEventListener('input', function() {
+            const productId = this.id.replace('venta_', '');
+            const cantidadVendida = parseInt(this.value) || 0;
+            const cantidadAsignada = parseInt(this.dataset.asignado);
+            const precio = parseFloat(this.dataset.precio);
+            
+            // Validar que no exceda la cantidad asignada
+            if (cantidadVendida > cantidadAsignada) {
+                this.value = cantidadAsignada;
+                return;
+            }
+            
+            // Calcular sobrante y total
+            const sobrante = cantidadAsignada - cantidadVendida;
+            const total = cantidadVendida * precio;
+            
+            // Actualizar UI
+            document.getElementById('sobrante_' + productId).textContent = sobrante;
+            document.getElementById('total_' + productId).textContent = 'Bs. ' + total.toFixed(2);
+        });
+    });
+    
+    // Guardar venta
+    const botonesGuardar = document.querySelectorAll('.btn-guardar-venta');
+    botonesGuardar.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const productoId = this.dataset.productoId;
+            const fecha = this.dataset.fecha;
+            const input = document.getElementById('venta_' + productoId);
+            const cantidadVendida = parseInt(input.value) || 0;
+            
+            // Deshabilitar botón mientras se procesa
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+            
+            // Enviar datos
+            fetch('{{ url_for("vendedor_ventas_registrar") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    producto_id: productoId,
+                    fecha: fecha,
+                    cantidad_vendida: cantidadVendida
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mostrar mensaje de éxito
+                    mostrarMensaje('Venta registrada exitosamente', 'success');
+                    
+                    // Actualizar totales generales
+                    document.getElementById('totalVendido').textContent = data.totales.total_vendido;
+                    document.getElementById('ingresosTotal').textContent = 'Bs. ' + data.totales.ingresos_totales.toFixed(2);
+                    
+                    // Cambiar color de la tarjeta
+                    const card = this.closest('.venta-card');
+                    card.style.borderColor = 'var(--success)';
+                    
+                    setTimeout(() => {
+                        card.style.borderColor = 'var(--bg-tertiary)';
+                    }, 2000);
+                } else {
+                    mostrarMensaje(data.message || 'Error al guardar', 'danger');
+                }
+            })
+            .catch(error => {
+                mostrarMensaje('Error de conexión', 'danger');
+            })
+            .finally(() => {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-save"></i> Guardar Venta';
+            });
+        });
+    });
+    
+    function calcularTotalesGenerales() {
+        let totalVendido = 0;
+        let ingresosTotal = 0;
+        
+        inputsVenta.forEach(input => {
+            const cantidad = parseInt(input.value) || 0;
+            const precio = parseFloat(input.dataset.precio);
+            totalVendido += cantidad;
+            ingresosTotal += cantidad * precio;
+        });
+        
+        document.getElementById('totalVendido').textContent = totalVendido;
+        document.getElementById('ingresosTotal').textContent = 'Bs. ' + ingresosTotal.toFixed(2);
+    }
+    
+    function mostrarMensaje(texto, tipo) {
+        const mensajeDiv = document.createElement('div');
+        mensajeDiv.className = `alert alert-${tipo}`;
+        mensajeDiv.innerHTML = `
+            <i class="fas fa-${tipo === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${texto}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        let container = document.querySelector('.flash-messages');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'flash-messages';
+            document.body.appendChild(container);
+        }
+        
+        container.appendChild(mensajeDiv);
+        
+        setTimeout(() => {
+            mensajeDiv.remove();
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}
